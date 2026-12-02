@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Relative paths let the same build run at a domain root or under /layout-lab/ on GitHub Pages.
+  base: './',
   plugins: [react()],
   test: {
     environment: 'jsdom',
