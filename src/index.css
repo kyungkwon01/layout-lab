@@ -197,10 +197,46 @@ p {
 
 /* ---------- CSS output ---------- */
 
-.css-output h2 {
+.css-output__header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 8px;
+}
+
+.css-output h2 {
   font-size: 0.9rem;
   color: var(--text-muted);
+}
+
+.css-output__copy {
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.css-output__copy:hover {
+  color: var(--surface);
+  background: var(--accent);
+}
+
+/* Keeps its height even when empty, so the panel doesn't jump. */
+.css-output__status {
+  min-height: 1.5em;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.css-output__status--copied {
+  color: var(--accent);
 }
 
 .css-output pre {
