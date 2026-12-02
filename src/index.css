@@ -126,6 +126,12 @@ p {
   font-weight: 600;
 }
 
+.option-group__hint {
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
 .option-group__options {
   display: flex;
   flex-wrap: wrap;
@@ -160,10 +166,45 @@ p {
   outline-offset: 2px;
 }
 
+/* ---------- Range control (slider) ---------- */
+
+.range-control__header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+}
+
+.range-control__header label {
+  font-weight: 600;
+}
+
+.range-control__header output {
+  color: var(--accent);
+}
+
+.range-control input {
+  width: 100%;
+  /* Colors the native slider without rebuilding it. */
+  accent-color: var(--accent);
+}
+
 /* ---------- Preview ---------- */
 
+/*
+ * Grid items won't shrink below their content's width by default, so wide
+ * settings (a big gap on a phone) would widen the whole page. min-width: 0
+ * lets the preview shrink, and overflow: auto keeps any overflow inside
+ * the preview box instead of making the page scroll sideways.
+ */
+.preview {
+  min-width: 0;
+}
+
+/* The gap comes from the gap slider (an inline style set in Preview.tsx). */
 .preview__container {
-  gap: 8px;
+  overflow: auto;
   /* Tall enough that column layouts leave free space for justify-content to move around. */
   min-height: 440px;
   padding: 12px;
@@ -189,11 +230,34 @@ p {
   border-radius: 8px;
 }
 
-.preview__item:nth-child(1) { background: var(--item-1); padding: 14px 18px; font-size: 1rem; }
-.preview__item:nth-child(2) { background: var(--item-2); padding: 34px 30px 22px; font-size: 1.75rem; }
-.preview__item:nth-child(3) { background: var(--item-3); padding: 10px 14px; font-size: 1rem; }
-.preview__item:nth-child(4) { background: var(--item-4); padding: 22px 24px 46px; font-size: 1.4rem; }
-.preview__item:nth-child(5) { background: var(--item-5); padding: 18px 40px; font-size: 1.15rem; }
+/* Five looks that repeat: items 6–10 look like 1–5, and so on. */
+.preview__item:nth-child(5n + 1) { background: var(--item-1); padding: 14px 18px; font-size: 1rem; }
+.preview__item:nth-child(5n + 2) { background: var(--item-2); padding: 34px 30px 22px; font-size: 1.75rem; }
+.preview__item:nth-child(5n + 3) { background: var(--item-3); padding: 10px 14px; font-size: 1rem; }
+.preview__item:nth-child(5n + 4) { background: var(--item-4); padding: 22px 24px 46px; font-size: 1.4rem; }
+.preview__item:nth-child(5n + 5) { background: var(--item-5); padding: 18px 40px; font-size: 1.15rem; }
+
+/* ---------- "Preview only" controls ---------- */
+
+.controls__preview-only {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.controls__preview-only h2 {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.controls__preview-only p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
 
 /* ---------- CSS output ---------- */
 
