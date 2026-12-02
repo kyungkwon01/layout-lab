@@ -1,0 +1,211 @@
+/* Design tokens: change colors in one place, dark mode included. */
+:root {
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --text: #1b1b22;
+  --text-muted: #5b5b68;
+  --border: #d9d9e0;
+  --accent: #4f46e5;
+  --accent-soft: #e7e6fb;
+  --item-1: #4f46e5;
+  --item-2: #0e7c86;
+  --item-3: #b4479b;
+  --item-4: #c2570c;
+  --item-5: #2f7d32;
+  --radius: 12px;
+  --mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
+
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131318;
+    --surface: #1c1c24;
+    --text: #ececf1;
+    --text-muted: #a3a3b2;
+    --border: #33333f;
+    --accent: #a5a0ff;
+    --accent-soft: #2c2a4a;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
+
+.app-header {
+  margin-bottom: 20px;
+}
+
+.app-header p {
+  color: var(--text-muted);
+}
+
+/* Phone: one column. Wide screens: controls on the left, preview and CSS on the right. */
+.workspace {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 860px) {
+  .workspace {
+    grid-template-columns: 300px 1fr;
+    grid-template-areas:
+      'controls preview'
+      'controls css';
+    align-items: start;
+  }
+
+  .controls {
+    grid-area: controls;
+  }
+
+  .preview {
+    grid-area: preview;
+  }
+
+  .css-output {
+    grid-area: css;
+  }
+}
+
+.controls {
+  display: grid;
+  gap: 20px;
+}
+
+.controls,
+.css-output {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* ---------- Option group (radio buttons styled as a segmented control) ---------- */
+
+.option-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.option-group legend {
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.option-group__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.option-group__option input {
+  /* Visually hidden but still focusable and announced. */
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.option-group__option span {
+  display: inline-block;
+  padding: 6px 10px;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.option-group__option input:checked + span {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.option-group__option input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Preview ---------- */
+
+.preview__container {
+  gap: 8px;
+  /* Tall enough that column layouts leave free space for justify-content to move around. */
+  min-height: 440px;
+  padding: 12px;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 10px, color-mix(in srgb, var(--border) 45%, transparent) 10px 11px),
+    var(--surface);
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+/*
+ * Each box gets its own size from padding and font size, never a fixed
+ * width or height: a fixed size would stop `align-items: stretch` from
+ * working. The different font sizes are what make `baseline` visible:
+ * the numbers line up on one invisible line.
+ */
+.preview__item {
+  min-width: 48px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+  text-align: center;
+  border-radius: 8px;
+}
+
+.preview__item:nth-child(1) { background: var(--item-1); padding: 14px 18px; font-size: 1rem; }
+.preview__item:nth-child(2) { background: var(--item-2); padding: 34px 30px 22px; font-size: 1.75rem; }
+.preview__item:nth-child(3) { background: var(--item-3); padding: 10px 14px; font-size: 1rem; }
+.preview__item:nth-child(4) { background: var(--item-4); padding: 22px 24px 46px; font-size: 1.4rem; }
+.preview__item:nth-child(5) { background: var(--item-5); padding: 18px 40px; font-size: 1.15rem; }
+
+/* ---------- CSS output ---------- */
+
+.css-output h2 {
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.css-output pre {
+  margin: 0;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+}
