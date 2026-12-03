@@ -1,36 +1,64 @@
 import { useState } from 'react'
 import { CssOutput } from './components/CssOutput'
+import { ItemPanel } from './components/ItemPanel'
 import { OptionGroup } from './components/OptionGroup'
+import { Presets } from './components/Presets'
 import { Preview } from './components/Preview'
 import { RangeControl } from './components/RangeControl'
 import {
   ALIGN_CONTENTS,
   ALIGN_ITEMS,
   alignContentApplies,
-  DEFAULT_ITEM_COUNT,
-  DEFAULT_SETTINGS,
+  DEFAULT_LAYOUT,
   FLEX_DIRECTIONS,
   FLEX_WRAPS,
   GAP_RANGE,
+  getItemSettings,
   ITEM_COUNT_RANGE,
   JUSTIFY_CONTENTS,
   toCss,
   type FlexSettings,
+  type ItemSettingsMap,
+  type Layout,
 } from './flex'
 
 export default function App() {
-  // One state object holds every CSS setting. The preview and the CSS are
-  // both calculated from it, so they can never disagree.
-  const [settings, setSettings] = useState<FlexSettings>(DEFAULT_SETTINGS)
+  // One state object holds every container setting. The preview and the
+  // CSS are both calculated from state, so they can never disagree.
+  const [settings, setSettings] = useState<FlexSettings>(DEFAULT_LAYOUT.settings)
   // Kept separate on purpose: the number of boxes isn't CSS.
-  const [itemCount, setItemCount] = useState(DEFAULT_ITEM_COUNT)
+  const [itemCount, setItemCount] = useState(DEFAULT_LAYOUT.itemCount)
+  // Settings for individual boxes, keyed by box number.
+  const [items, setItems] = useState<ItemSettingsMap>(DEFAULT_LAYOUT.items)
+  const [selectedItem, setSelectedItem] = useState<number | null>(null)
+
+  // If the item count drops below the selected box, that box is gone, so
+  // treat it as unselected. Derived here rather than synced with an effect.
+  const selected = selectedItem !== null && selectedItem <= itemCount ? selectedItem : null
+
+  /** Replaces everything at once: used by the presets and by Reset all. */
+  function applyLayout(layout: Layout) {
+    setSettings(layout.settings)
+    setItemCount(layout.itemCount)
+    setItems(layout.items)
+    setSelectedItem(null)
+  }
+
+  /** Puts one box back to the defaults by dropping its entry. */
+  function resetItem(itemNumber: number) {
+    const next = { ...items }
+    delete next[itemNumber]
+    setItems(next)
+  }
 
   return (
     <div className="app">
       <header className="app-header">
         <h1>Layout Lab</h1>
-        <p>Change a flexbox setting and watch the layout respond.</p>
+        <p>Change a flexbox setting and watch the layout respond. Click a box to give it its own settings.</p>
       </header>
+
+      <Presets onApply={applyLayout} onResetAll={() => applyLayout(DEFAULT_LAYOUT)} />
 
       <div className="workspace">
         <section className="controls" aria-label="Flexbox settings">
@@ -89,8 +117,26 @@ export default function App() {
           </div>
         </section>
 
-        <Preview settings={settings} itemCount={itemCount} />
-        <CssOutput css={toCss(settings)} />
+        <Preview
+          settings={settings}
+          itemCount={itemCount}
+          items={items}
+          selected={selected}
+          onSelect={setSelectedItem}
+        />
+        <ItemPanel
+          itemNumber={selected}
+          containerAlignItems={settings.alignItems}
+          settings={getItemSettings(items, selected ?? 0)}
+          onChange={(itemSettings) => {
+            if (selected !== null) setItems({ ...items, [selected]: itemSettings })
+          }}
+          onReset={() => {
+            if (selected !== null) resetItem(selected)
+          }}
+          onDone={() => setSelectedItem(null)}
+        />
+        <CssOutput css={toCss(settings, items, itemCount)} />
       </div>
     </div>
   )

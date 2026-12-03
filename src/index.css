@@ -81,6 +81,7 @@ p {
     grid-template-columns: 300px 1fr;
     grid-template-areas:
       'controls preview'
+      'controls item'
       'controls css';
     align-items: start;
   }
@@ -91,6 +92,10 @@ p {
 
   .preview {
     grid-area: preview;
+  }
+
+  .item-panel {
+    grid-area: item;
   }
 
   .css-output {
@@ -104,11 +109,77 @@ p {
 }
 
 .controls,
+.item-panel,
 .css-output {
   padding: 16px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+}
+
+/* ---------- Box settings panel ---------- */
+
+.item-panel {
+  display: grid;
+  gap: 10px;
+}
+
+.item-panel h2 {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.item-panel p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.item-panel code {
+  font-family: var(--mono);
+  color: var(--accent);
+}
+
+.item-panel__header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* A low-key outlined button: Done, Reset box, Reset all. */
+.button-quiet {
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.button-quiet:hover {
+  border-color: var(--accent);
+}
+
+.item-panel__actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ---------- Boxes are buttons: clear the browser's button styles ---------- */
+
+button.preview__item {
+  font-family: inherit;
+  border: 0;
+  cursor: pointer;
+}
+
+/* The selected box: a ring in the page background color, then an accent ring, so it shows on any box color. */
+.preview__item--selected {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 6px var(--accent);
 }
 
 /* ---------- Option group (radio buttons styled as a segmented control) ---------- */
@@ -200,6 +271,20 @@ p {
  */
 .preview {
   min-width: 0;
+}
+
+/* Arrows above and to the left of the preview box, naming the axes. */
+.preview__frame {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    '. x'
+    'y box';
+  gap: 6px;
+}
+
+.preview__container {
+  grid-area: box;
 }
 
 /* The gap comes from the gap slider (an inline style set in Preview.tsx). */
@@ -308,4 +393,153 @@ p {
   overflow-x: auto;
   font-family: var(--mono);
   font-size: 0.9rem;
+}
+
+/* ---------- Presets ---------- */
+
+.presets {
+  margin-bottom: 16px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.presets__header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.presets h2 {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.presets__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.preset {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.preset:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.preset__name {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.preset__description {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Axis arrows ---------- */
+
+.axis {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.axis--x {
+  grid-area: x;
+}
+
+/* The vertical arrow: label reads bottom to top, like a chart's y-axis. */
+.axis--y {
+  grid-area: y;
+  flex-direction: column;
+}
+
+.axis--y .axis__label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* Main axis in the accent color, cross axis in the quieter text color. */
+.axis--main {
+  color: var(--accent);
+}
+
+.axis--cross {
+  color: var(--text-muted);
+}
+
+.axis__label {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.axis__line {
+  position: relative;
+  flex: 1;
+  background: currentColor;
+}
+
+.axis--x .axis__line {
+  height: 2px;
+}
+
+.axis--y .axis__line {
+  width: 2px;
+}
+
+/* The arrowhead: a CSS triangle at the far end of the line. */
+.axis__line::after {
+  position: absolute;
+  content: '';
+  border-style: solid;
+  border-color: transparent;
+}
+
+.axis--x .axis__line::after {
+  top: 50%;
+  right: 0;
+  border-width: 5px 0 5px 9px;
+  border-left-color: currentColor;
+  transform: translateY(-50%);
+}
+
+.axis--y .axis__line::after {
+  bottom: 0;
+  left: 50%;
+  border-width: 9px 5px 0;
+  border-top-color: currentColor;
+  transform: translateX(-50%);
+}
+
+/* A reversed axis: flip the line so the arrowhead points the other way. */
+.axis--x.axis--reversed .axis__line {
+  transform: scaleX(-1);
+}
+
+.axis--y.axis--reversed .axis__line {
+  transform: scaleY(-1);
 }

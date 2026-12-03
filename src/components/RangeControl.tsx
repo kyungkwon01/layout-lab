@@ -9,6 +9,8 @@ interface RangeControlProps {
   step: number
   /** Unit shown after the number, e.g. "px". Leave out for plain counts. */
   unit?: string
+  /** Custom text for the value, e.g. to show a word like "auto". Replaces value + unit. */
+  formatValue?: (value: number) => string
   onChange: (value: number) => void
 }
 
@@ -17,17 +19,16 @@ interface RangeControlProps {
  * <input type="range"> works with arrow keys, Page Up/Down and Home/End for
  * free. `aria-valuetext` makes screen readers say "8 px" instead of just "8".
  */
-export function RangeControl({ label, value, min, max, step, unit = '', onChange }: RangeControlProps) {
+export function RangeControl({ label, value, min, max, step, unit = '', formatValue, onChange }: RangeControlProps) {
   const id = useId()
+  const shown = formatValue ? formatValue(value) : `${value}${unit}`
+  const spoken = formatValue ? shown : unit ? `${value} ${unit}` : String(value)
 
   return (
     <div className="range-control">
       <div className="range-control__header">
         <label htmlFor={id}>{label}</label>
-        <output htmlFor={id}>
-          {value}
-          {unit}
-        </output>
+        <output htmlFor={id}>{shown}</output>
       </div>
       <input
         id={id}
@@ -36,7 +37,7 @@ export function RangeControl({ label, value, min, max, step, unit = '', onChange
         max={max}
         step={step}
         value={value}
-        aria-valuetext={unit ? `${value} ${unit}` : String(value)}
+        aria-valuetext={spoken}
         onChange={(event) => onChange(Number(event.target.value))}
       />
     </div>

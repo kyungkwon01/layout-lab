@@ -27,3 +27,14 @@ describe('RangeControl', () => {
     expect(onChange).toHaveBeenCalledWith(24)
   })
 })
+
+describe('RangeControl with formatValue', () => {
+  it('shows and reads the custom text', () => {
+    render(
+      <RangeControl label="flex-basis" value={-20} min={-20} max={240} step={20} formatValue={() => 'auto'} onChange={() => {}} />,
+    )
+
+    expect(screen.getByRole('slider', { name: 'flex-basis' }).getAttribute('aria-valuetext')).toBe('auto')
+    expect(screen.getByText('auto').tagName).toBe('OUTPUT')
+  })
+})
