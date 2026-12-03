@@ -273,7 +273,7 @@ export const PRESETS: readonly Preset[] = [
   },
   {
     name: 'Card row',
-    description: 'Equal cards that wrap when there’s no room.',
+    description: 'Cards that share each row and wrap when there’s no room.',
     settings: { ...DEFAULT_SETTINGS, wrap: 'wrap', gap: 16 },
     itemCount: 6,
     items: Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [n, box({ grow: 1, basis: 140 })])),
